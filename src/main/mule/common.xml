@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<sub-flow
+		name="subflow"
+		doc:id="b733c219-58de-462b-ab07-63d53ca2f821">
+		<logger
+			level="INFO"
+			doc:name="subflow Start Logger"
+			doc:id="e5657f0d-6341-4ca3-9bfb-a927eb9b83ce"
+			message="subflow Start Logger" />
+		<set-variable
+			value="#[1/0]"
+			doc:name="data"
+			doc:id="69c644ae-a619-473f-8447-a8f5d446a65b"
+			variableName="data" />
+		<logger
+			level="INFO"
+			doc:name="Subflow End Logger"
+			doc:id="e0b46b9a-2844-4627-a97b-19836f95b8e7"
+			message="Subflow End Logger" />
+	</sub-flow>
+	<flow
+		name="private-flow-on-error-continue"
+		doc:id="3f5419e7-395d-440e-bf40-95836f91e159">
+		<logger
+			level="INFO"
+			doc:name="private-flow-on-error-continue Start Logger"
+			doc:id="1e11530d-2391-4d51-abcf-067c1258889f"
+			message="private-flow-on-error-continue Start Logger" />
+		<set-variable
+			value="#[1/0]"
+			doc:name="data"
+			doc:id="4e9da5ae-6ff1-4748-9813-15e0d5eb9e55"
+			variableName="data" />
+		<logger
+			level="INFO"
+			doc:name="private-flow-on-error-continue End Logger"
+			doc:id="0896cf7c-2935-4c42-a458-32c6b71fd7cd"
+			message="private-flow-on-error-continue End Logger" />
+		<error-handler>
+			<on-error-continue
+				enableNotifications="true"
+				logException="true"
+				doc:name="On Error Continue"
+				doc:id="50faeee9-56c9-4494-b9ca-9d3896dd243e">
+				<ee:transform
+					doc:name="Error Message"
+					doc:id="80f1d9a1-8df9-4471-96ad-01d41bba8822">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"location" : "private-flow-on-error-continue",
+	"errorNamespace": error.errorType.namespace,
+	"errorIdentifier": error.errorType.identifier,
+	"errorDescription": error.description,
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				<logger
+					level="INFO"
+					doc:name="Error Logger in private-flow-on-error-continue"
+					doc:id="fff9d5ba-9054-4ce8-99d5-46e92aceaf70"
+					message="Error Logger in private-flow-on-error-continue" />
+			</on-error-continue>
+		</error-handler>
+	</flow>
+	<flow
+		name="private-flow-on-error-propagate"
+		doc:id="67f960d5-5ea6-462c-a2ad-c0ff62d02c1c">
+		<logger
+			level="INFO"
+			doc:name="private-flow-on-error-propagate Start Logger"
+			doc:id="a04825e1-04a0-46df-834f-612175bdf463"
+			message="private-flow-on-error-propagate Start Logger" />
+		<set-variable
+			value="#[1/0]"
+			doc:name="data"
+			doc:id="ac78ae6a-b77d-4071-8c45-58197b0d5354"
+			variableName="data" />
+		<logger
+			level="INFO"
+			doc:name="private-flow-on-error-propagate End Logger"
+			doc:id="3655485a-2f91-4e1d-8d15-7676a287e3de"
+			message="private-flow-on-error-propagate End Logger" />
+		<error-handler>
+			<on-error-propagate
+				enableNotifications="true"
+				logException="true"
+				doc:name="On Error Continue"
+				doc:id="29b8d0f6-966b-46fb-b603-b20a58688890">
+				<ee:transform
+					doc:name="Error Message"
+					doc:id="3a0c6db7-4450-48fc-93e4-3bfc84ad4c89">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"location": "private-flow-on-error-propagate",
+	"errorNamespace": error.errorType.namespace,
+	"errorIdentifier": error.errorType.identifier,
+	"errorDescription": error.description,
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				<logger
+					level="INFO"
+					doc:name="Error Logger in private-flow-on-error-propagate"
+					doc:id="b99e692f-881c-4b99-8e48-dbaf3add58b7"
+					message="Error Logger in private-flow-on-error-propagate" />
+			</on-error-propagate>
+		</error-handler>
+	</flow>
+	<flow
+		name="private-flow-no-error-handler"
+		doc:id="bbaf662a-5062-4d67-9418-718568b50a36">
+		<logger
+			level="INFO"
+			doc:name="private-flow-no-error-handler Start Logger"
+			doc:id="e985649f-8462-4ad0-8bb7-2e8f2b581d8c"
+			message="private-flow-no-error-handler Start Logger" />
+		<set-variable
+			value="#[1/0]"
+			doc:name="data"
+			doc:id="f5f91c08-c9aa-4bc1-99ae-e4a9eee0a614"
+			variableName="data" />
+		<logger
+			level="INFO"
+			doc:name="private-flow-no-error-handler End Logger"
+			doc:id="d90a6616-da66-425c-91f0-47f86f1bbe20"
+			message="private-flow-no-error-handler End Logger" />
+	</flow>
+</mule>

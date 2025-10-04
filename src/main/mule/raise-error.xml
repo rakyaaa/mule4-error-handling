@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow name="raise-error-flow" doc:id="015e46e6-1af9-48e9-a529-2216e6cca8c8" >
+		<http:listener doc:name="Listener" doc:id="0f54f01c-b37f-43ec-a148-8853fd190600" config-ref="HTTP_Listener_config" path="/raise-error">
+			<http:error-response >
+				<http:body ><![CDATA[#[output application/json --- payload]]]></http:body>
+			</http:error-response>
+		</http:listener>
+		<logger level="INFO" doc:name="Start Logger" doc:id="0b4a16b5-f973-4a3b-8613-c310d3696e8d" message="Start Logger"/>
+		<raise-error doc:name="CUSTOM:RAISE_ERROR" doc:id="a288afb0-2d7a-402d-a027-123a86a34fc3" type="CUSTOM:RAISE_ERROR" description="Custom error is raised"/>
+		<logger level="INFO" doc:name="End Logger" doc:id="c0529283-0f9c-484d-8efe-03e1f4cd5fc9" message="End Logger"/>
+	</flow>
+</mule>

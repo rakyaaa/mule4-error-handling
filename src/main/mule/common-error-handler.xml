@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<configuration doc:name="Configuration" doc:id="38be8e34-363c-401c-8062-dc3316b824c3" defaultErrorHandler-ref="common-error-handler" />
+	<error-handler
+		name="common-error-handler"
+		doc:id="7a0f46a1-64ef-4df2-b812-b00e04cc3f8c">
+		<on-error-propagate
+			enableNotifications="true"
+			logException="true"
+			doc:name="On Error Propagate - Handle scatter-gather"
+			doc:id="004a39bf-001e-42d5-8464-ab73504ac26f" type="MULE:COMPOSITE_ROUTING">
+			<ee:transform
+				doc:name="Error Message"
+				doc:id="5d89ddb3-a28d-4bae-8d2f-8bda7539cb8e">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"location": "common-error-handler",
+	"errorNamespace": error.childErrors.errorType.namespace joinBy " ||| ",
+	"errorIdentifier": error.childErrors.errorType.identifier joinBy " ||| ",
+	"errorDescription": error.childErrors.description joinBy " ||| "
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<logger level="INFO" doc:name="Error Logger" doc:id="7be0e1a2-f6b3-49c4-9f5e-09214c45902f" message="#[payload]"/>
+		
+</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="7d41185e-1cb2-4332-a977-0af711b06d25" type="MULE:RETRY_EXHAUSTED">
+			<ee:transform doc:name="Error Message" doc:id="327890cc-a6f6-4b55-8ce9-6fddd51ffd6e">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"location": "common-error-handler",
+	"errorNamespace": error.suppressedErrors.errorType.namespace joinBy " ||| ",
+	"errorIdentifier": error.suppressedErrors.errorType.identifier joinBy " ||| ",
+	"errorDescription": error.suppressedErrors.description joinBy " ||| "
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<logger level="INFO" doc:name="Error Logger" doc:id="a999b926-c715-4e8f-b030-2d49bb346b91" message="#[payload]" />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="e4ea71e3-def4-4eb4-9436-b10efe974131" >
+			<ee:transform doc:name="Error Message" doc:id="1dc113ea-6967-41f2-8051-22a2f7677d9d">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"location": "common-error-handler",
+	"errorNamespace": error.errorType.namespace,
+	"errorIdentifier": error.errorType.identifier,
+	"errorDescription": error.description,
+	"childError": {
+		"drscription": error.childErrors.description,
+		"identifier": error.childErrors.errorType.identifier,
+		"namespace": error.childErrors.errorType.namespace
+	}
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<logger level="INFO" doc:name="Error Logger" doc:id="09958433-590e-433e-a413-d508e709b21b" message="#[payload]" />
+		</on-error-propagate>
+	</error-handler>
+</mule>

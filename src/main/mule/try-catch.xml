@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow
+		name="try-catch-no-error-handler"
+		doc:id="0e972821-937b-4881-8313-a8c5e7d08e0b">
+		<http:listener
+			doc:name="Listener"
+			doc:id="c3a4654e-113d-4809-9e12-7d76bbd829f2"
+			config-ref="HTTP_Listener_config"
+			path="/try-catch-no-error-handler">
+			<http:error-response>
+				<http:body><![CDATA[#[output application/json --- payload]]]></http:body>
+			</http:error-response>
+		</http:listener>
+		<logger
+			level="INFO"
+			doc:name="Start Logger"
+			doc:id="0b15d8da-ad7a-46c4-ab22-22a987276beb"
+			message="Start Logger" />
+		<try
+			doc:name="Try"
+			doc:id="67e213c0-0b6a-4065-a4f7-868f9db28608">
+			<set-variable
+				value="#[1/0]"
+				doc:name="data"
+				doc:id="b278abd4-c337-4c63-90cc-0fce2083c3d3"
+				variableName="data" />
+		</try>
+		<logger
+			level="INFO"
+			doc:name="End Logger"
+			doc:id="874284e3-332d-4be9-b97f-3ae2274ecb39"
+			message="End Logger" />
+	</flow>
+	<flow
+		name="try-catch-on-error-continue"
+		doc:id="1e6e6bab-cc28-4f08-b5ec-9590ac3b446f">
+		<http:listener
+			doc:name="Listener"
+			doc:id="40639b49-8a52-4205-87f5-216827376591"
+			config-ref="HTTP_Listener_config"
+			path="/try-catch-on-error-continue">
+			<http:error-response>
+				<http:body><![CDATA[#[output application/json --- payload]]]></http:body>
+			</http:error-response>
+		</http:listener>
+		<logger
+			level="INFO"
+			doc:name="Start Logger"
+			doc:id="7e23f03f-3904-4b6a-83db-d169ba0a5853"
+			message="Start Logger" />
+		<try
+			doc:name="Try"
+			doc:id="24478638-bd8d-48e5-b280-0d69a4dc41ac">
+			<set-variable
+				value="#[1/0]"
+				doc:name="data"
+				doc:id="e68f08b7-4c83-4701-8679-a19feca54c42"
+				variableName="data" />
+			<error-handler>
+				<on-error-continue
+					enableNotifications="true"
+					logException="true"
+					doc:name="On Error Continue"
+					doc:id="39acd8ac-10a8-4b38-9da2-c4cd4361128e">
+					<ee:transform
+						doc:name="Error Message"
+						doc:id="2c88dc85-0a18-43ec-ba66-120067e239a1">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"errorNamespace": error.errorType.namespace,
+	"errorIdentifier": error.errorType.identifier,
+	"errorDescription": error.description,
+}]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					<logger
+						level="INFO"
+						doc:name="Error Logger"
+						doc:id="b314c179-6912-4dfc-a5c9-bf4cf796db3d"
+						message="#[payload]" />
+				</on-error-continue>
+			</error-handler>
+		</try>
+		<logger
+			level="INFO"
+			doc:name="End Logger"
+			doc:id="85ec2449-e943-407b-b88f-77b73a0b2761"
+			message="End Logger" />
+	</flow>
+	<flow
+		name="try-catch-on-error-propagate"
+		doc:id="fed487f4-988d-4be6-9a61-0c3f72ef9519">
+		<http:listener
+			doc:name="Listener"
+			doc:id="3209cc5b-75bd-444f-85fb-929bac360d52"
+			config-ref="HTTP_Listener_config"
+			path="/try-catch-on-error-propagate">
+			<http:error-response>
+				<http:body><![CDATA[#[output application/json --- payload]]]></http:body>
+			</http:error-response>
+		</http:listener>
+		<logger
+			level="INFO"
+			doc:name="Start Logger"
+			doc:id="dfa47929-60ed-4206-977a-67f068041c02"
+			message="Start Logger" />
+		<try
+			doc:name="Try"
+			doc:id="d9849e0e-500a-4c1d-bad4-624b835efc50">
+			<set-variable
+				value="#[1/0]"
+				doc:name="data"
+				doc:id="38c981e9-8f03-496c-8769-302d8dbe17bb"
+				variableName="data" />
+			<error-handler>
+				<on-error-propagate
+					enableNotifications="true"
+					logException="true"
+					doc:name="On Error Propagate"
+					doc:id="3246bace-87c0-422c-8724-86ac199cd4d5">
+					<ee:transform
+						doc:name="Error Message"
+						doc:id="fef88f94-44a5-434c-a89f-933813a1e159">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"errorNamespace": error.errorType.namespace,
+	"errorIdentifier": error.errorType.identifier,
+	"errorDescription": error.description,
+}]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					<logger
+						level="INFO"
+						doc:name="Error Logger"
+						doc:id="a3737439-24ed-4418-8c31-01ac3c3d4a27"
+						message="#[payload]" />
+				</on-error-propagate>
+			</error-handler>
+		</try>
+		<logger
+			level="INFO"
+			doc:name="End Logger"
+			doc:id="1b5b21f0-dfc1-4a1d-b3ec-dcbdd8c792f1"
+			message="End Logger" />
+	</flow>
+</mule>

@@ -1,0 +1,8 @@
+%dw 2.0
+
+type auto_3f5419e7_395d_440e_bf40_95836f91e159_Output_Payload = {|
+  errorNamespace: String | Null, 
+  errorIdentifier: String | Null, 
+  errorDescription: String | Null
+|}
+
